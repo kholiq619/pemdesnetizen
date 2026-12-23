@@ -1,7 +1,7 @@
 # Desa Netizen
 
 Web peta desa fiksi untuk follower Instagram [@pemdesnetizen](https://instagram.com/pemdesnetizen).
-Satu file statis (`index.html`), tanpa proses build. Buka langsung di browser atau terbitkan lewat GitHub Pages.
+Web statis (`index.html` dan gambar di folder `img/`), tanpa proses build. Buka langsung di browser atau terbitkan lewat GitHub Pages.
 
 ## Memperbarui isi tiap episode
 
