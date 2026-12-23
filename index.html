@@ -6,8 +6,9 @@
 <meta property="og:description" content="Desa fiksi yang dibangun dari komentar. Cari rumahmu di peta!">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14201a);--ink:light-dark(#1c2b22,#eef5ea);--card:light-dark(#ffffff,#1f2e26);--line:light-dark(#e6dcc6,#2f4237);--grn:#5fae3e;--red:#e64a3c;--yel:#ffc83c;--blu:#2e6ec8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fffaf0;--ink:#1c2b22;--card:#fff;--line:#e6dcc6;--job:#fff1c9;--vote:#e8f5df;--link:#2459a6;--grn:#5fae3e;--red:#e64a3c;--yel:#ffc83c;--blu:#2e6ec8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14201a;--ink:#eef5ea;--card:#1f2e26;--line:#2f4237;--job:#2a2a18;--vote:#18261c;--link:#8fc0ff}}
+.band a:not(.btn){color:var(--link)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
@@ -30,7 +31,7 @@ header nav a{color:#fff;text-decoration:none;font-weight:800;padding:8px 12px;bo
 .zoom button{width:44px;height:44px;border-radius:12px;border:0;font-size:22px;font-weight:800;background:#fff;color:#1c2b22;cursor:pointer}
 .ticker{position:absolute;left:12px;bottom:12px;right:70px;background:#1c2b22e0;color:#fff;border-radius:14px;padding:8px 14px;font-size:14px}
 .card{position:absolute;top:70px;left:12px;width:min(300px,calc(100% - 24px));background:#fff;color:#1c2b22;border-radius:18px;padding:16px;box-shadow:0 8px 24px #0004;display:none}
-.card.on{display:block}.card h3{font-size:22px}.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:10px 0 0}.card dt{font-weight:800}.card .x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:22px;cursor:pointer;width:44px;height:44px}
+.card.on{display:block}.card h3{font-size:22px}.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:10px 0 0}.card dt{font-weight:800}.card .x{position:absolute;top:8px;right:8px;border:0;background:none;color:#1c2b22;font-size:22px;cursor:pointer;width:44px;height:44px}
 </style>
 <header><div class="wrap"><h1>Desa Netizen</h1><small>Desa fiksi yang dibangun dari komentar</small>
 <nav><a href="#daftar">Daftar</a><a href="#warga">Warga</a><a href="#kerja">Lowongan</a><a href="#kabar">Kabar</a><a href="#voting">Voting</a></nav></div></header>
@@ -55,7 +56,7 @@ footer{background:var(--grn);color:#fff;padding:24px 0;font-size:14px}footer a{c
 
 <style>
 #daftar{background:#2e6ec8;color:#fff}#daftar .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:16px}
-#daftar label{display:block;font-weight:800;margin:10px 0 4px}#daftar input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:16px}
+#daftar label{display:block;font-weight:800;margin:10px 0 4px}#daftar input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:16px;background:#fff;color:#1c2b22}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:3px solid transparent;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;cursor:pointer;background:#ffffff26;color:#fff}.chips button.on{border-color:#ffc83c;background:#ffffff40}
 .sw{width:44px;height:44px;padding:0!important}
 #pv{width:100%;max-width:420px;aspect-ratio:1;background:#7cc456;border-radius:20px;display:block}
@@ -71,16 +72,19 @@ footer{background:var(--grn);color:#fff;padding:24px 0;font-size:14px}footer a{c
 <p class="note" style="color:#fff">Atau tempel kodenya di komentar Reels terbaru. Belum follow = belum sah.</p></div></div></div></section>
 <section class="band" id="warga"><div class="wrap"><h2>Daftar warga</h2><p>Follow <a href="https://instagram.com/pemdesnetizen">@pemdesnetizen</a> = jadi warga sah. Klik nama untuk lihat rumahnya di peta.</p><div class="grid" id="wl"></div><p class="note">Disusun dari komentar Reels Hari 1 sampai 9. Diperbarui tiap episode.</p></div></section>
 
-<section class="band" id="kerja" style="background:light-dark(#fff1c9,#2a2a18)"><div class="wrap"><h2>Bursa kerja desa</h2><p>Mau kerja? Komen <b>LAMAR + profesimu</b> di Reels terbaru.</p><div class="grid" id="jl"></div></div></section>
+<section class="band" id="kerja" style="background:var(--job)"><div class="wrap"><h2>Bursa kerja desa</h2><p>Mau kerja? Komen <b>LAMAR + profesimu</b> di Reels terbaru.</p><div class="grid" id="jl"></div></div></section>
 
 <section class="band" id="kabar"><div class="wrap"><h2>Kabar dari Balai Desa</h2><div class="grid" id="nl"></div></div></section>
 
-<section class="band" id="voting" style="background:light-dark(#e8f5df,#18261c)"><div class="wrap"><h2>Fasilitas berikutnya?</h2><p>Pilih di sini, lalu komen namanya di Reels biar suaramu dihitung resmi.</p><div id="vl"></div><p class="note">Suara di halaman ini tersimpan di browser kamu saja.</p></div></section>
+<section class="band" id="voting" style="background:var(--vote)"><div class="wrap"><h2>Fasilitas berikutnya?</h2><p>Pilih di sini, lalu komen namanya di Reels biar suaramu dihitung resmi.</p><div id="vl"></div><p class="note">Suara di halaman ini tersimpan di browser kamu saja.</p></div></section>
 
 <footer><div class="wrap">Catatan: Konten ini adalah hiburan & simulasi desa fiksi semata, bukan akun resmi pemerintah desa. · <a href="https://instagram.com/pemdesnetizen">@pemdesnetizen</a></div></footer>
 
 <script>
-{
+// Harus fungsi, bukan blok { }: Safari iOS lama gagal membaca const di dalam blok ("Can't find variable")
+(function(){
+// Safari iOS 15 ke bawah belum punya roundRect
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const W=[["0512.aryann", "", 1, "", "Warga"], ["6_april_170", "", 1, "", "Warga"], ["_4rchive.nazwaaa", "#f4f4f0", 2, "", "Warga"], ["_faisal65", "#5fae6a", 1, "garasi", "Warga"], ["_ghainaaf_", "", 1, "", "Pemilik Koperasi Desa"], ["_y4allah.pulll19", "", 1, "", "Ketua RW"], ["ag4prsky", "", 1, "", "Pemilik Warung Madura"], ["ageeelbp", "#8e2c3e", 1, "", "Warga"], ["akuuraffaaa_", "", 1, "", "Warga"], ["alifakb72", "", 1, "", "Hansip"], ["alwizzz65", "", 1, "", "Warga"], ["alzzboyyy07", "", 1, "", "Warga"], ["ang3l_358", "", 1, "", "Warga"], ["anisa__stecu0856", "", 1, "", "Warga"], ["anomaliniehbous", "", 1, "", "Warga"], ["arra_2630", "", 1, "", "Warga"], ["aryoo_w1", "", 1, "", "Warga"], ["aufarsultn_", "", 1, "", "Calon Sekdes"], ["azhrhruna", "", 1, "", "Warga"], ["azizah88275", "#f4a6c4", 1, "", "Guru Sekolah Desa"], ["babeeuuu__", "#f4a6c4", 1, "", "Komandan Keamanan"], ["bara_839_", "", 1, "", "Warga"], ["bbyzhr__", "", 1, "", "Warga"], ["beenaja10", "", 1, "", "Warga"], ["bruhx19", "", 1, "", "Warga"], ["bya0.123", "#f4a6c4", 3, "", "Warga"], ["byalya6", "", 1, "", "Guru Seni Kuliner"], ["candrawilliyanto", "", 1, "", "Warga"], ["ccx_caa02", "", 1, "", "Warga"], ["chiszzzzz_", "#3a3a40", 1, "", "Warga"], ["curiga_ayu", "#5b8fe0", 1, "", "Warga"], ["cvhy2iel", "#a77bd6", 1, "", "Warga"], ["cvsmkz", "", 1, "", "Warga"], ["d.adrian82", "", 1, "", "Ketua RT"], ["diadut_tidut", "", 1, "", "Mantan Calon Kades"], ["dindadindaazani161", "", 1, "", "Warga"], ["dinduwww__", "", 1, "", "Kepala Bank Desa"], ["dityananta", "", 1, "", "Warga"], ["dndastvaaa", "#efe0bf", 2, "", "Juragan Seblak"], ["dona_dobe12", "", 1, "", "Warga"], ["dryyyxx_07", "", 1, "", "Warga"], ["elladeafeisabellarizanti", "#f6d55c", 2, "kolam", "Warga"], ["elzatta792005", "#f4a6c4", 1, "", "CEO Koperasi Desa"], ["estevaooo07", "", 1, "", "Pelamar Warung Madura"], ["evan_dhika_putra", "#b08a68", 1, "", "Juragan Tambak Udang"], ["fadiacaesyah_", "#f4a6c4", 1, "", "Warga"], ["farhanjakbar", "", 1, "", "Calon Ketua RT"], ["febri25907", "#f4a6c4", 1, "", "Warga"], ["febrioilyaspratama", "#f29a4a", 1, "", "Warga"], ["first_affh", "#5b8fe0", 1, "", "Calon Guru"], ["fitria_nyx", "", 1, "", "Warga"], ["gengsterpalingkeren", "#a77bd6", 1, "kucing", "Pemilik Kucing Mimi"], ["geral.m.frans", "#5b8fe0", 2, "", "Warga"], ["glen__r4d4s_56", "", 1, "", "Pemilik Warkop"], ["gumooun12", "", 1, "", "Warga"], ["hanifpart1", "", 1, "", "Warga"], ["hermansyah_259", "", 1, "", "Warga"], ["hsnlputra", "#6e7378", 3, "", "Bos Kos 50 Pintu"], ["iky_dipangg1l_nengok", "#5b8fe0", 1, "", "Penjaga Toko Sembako"], ["imli101011", "", 1, "", "Warga"], ["iqbal0510_", "", 1, "", "Warga"], ["jbnazgh", "#5b8fe0", 1, "", "Warga"], ["jonathanfiz_", "", 1, "", "Warga"], ["kholiq.619", "#2f7a4a", 1, "rooftop", "Warga Perempatan"], ["marcyaperbinabr", "", 1, "", "Penjual Gorengan"], ["mariaevita_", "#f29a4a", 1, "", "Calon Dokter"], ["massdimmmm2111", "", 1, "", "Warga"], ["miranisiti", "#5b8fe0", 2, "", "Pemilik Salon"], ["n0raepp_", "", 1, "", "Warga"], ["nahdotulamaliah", "", 1, "", "Warga"], ["nayastts", "", 1, "", "Warga"], ["nisflowers5", "", 1, "", "Warga"], ["nkitadftri_", "#f4a6c4", 1, "taman", "Warga"], ["nur_anggi1108", "#5b8fe0", 1, "taman", "Warga"], ["oblo_7", "#f29a4a", 1, "", "Warga"], ["p.dikipermana", "", 1, "", "Warga"], ["pi4_1mut", "#f4a6c4", 1, "", "Warga"], ["piridd_13", "#5b8fe0", 2, "garasi", "Warga"], ["pntsl_zain", "", 1, "", "Warga"], ["qyaimoed", "", 1, "", "Warga"], ["rakuyajeee", "", 1, "", "Warga"], ["rd1ttj", "", 1, "", "Warga"], ["re_ndi1955", "", 1, "", "Calon Presiden"], ["rediantara2", "", 1, "", "Warga"], ["rojanmuttaqin", "", 1, "", "Warga"], ["satria_ffml", "", 1, "", "Warga"], ["sdn_032_tarakan", "", 1, "", "Warga"], ["secc_ryo1", "", 1, "", "Warga"], ["sepillainhere", "#f4a6c4", 1, "taman", "Warga"], ["sifebrii2", "", 1, "", "Warga"], ["ss.sinn0", "", 1, "", "Warga"], ["subhanmlna_", "#5b8fe0", 1, "", "Warga"], ["swiswigwelapairwa", "", 1, "", "Warga"], ["syangmu42", "", 1, "", "Warga"], ["tasyaaaaaaaqa", "#f4a6c4", 1, "kucing", "Dokter Gigi"], ["tbzrival001", "", 1, "", "Warga"], ["the_fool339", "", 1, "", "Warga"], ["theonllyylaa", "#a77bd6", 1, "", "Warga"], ["thulzzz6youu", "", 1, "", "Warga"], ["vionaaa3246", "#f4a6c4", 1, "", "Warga"], ["w4nnn_06", "", 1, "", "Kepala Desa"], ["wowdikzzz", "#f4f4f0", 1, "", "Warga"], ["yaelah_liee87", "#5b8fe0", 1, "", "Bos Muda Warung Madura"], ["zaviandrpt", "", 1, "", "Warga"], ["ziaimutbgt11", "", 1, "", "Warga"], ["zraazurr", "", 1, "", "Calon Presiden"]];
 const J=[["Penjaga Warung","Warung Madura","@yaelah_liee87"],["Asisten Dokter Gigi","Klinik Gigi","@tasyaaaaaaaqa"],["Murid","Sekolah Desa","@azizah88275"],["Kasir Koperasi","Koperasi Desa","Pak Kades"]];
 const N=[["Hari 9","Kos gratis dibuka! 10 slot pertama di kontrakan @hsnlputra. Komen KOS."],["Hari 9","@azizah88275 resmi jadi guru pertama. Muridnya belum ada."],["Hari 8","Bursa kerja dibuka di Balai Desa. Komen LAMAR + profesi."],["Hari 7","Kontrakan 50 pintu berdiri di pinggir jalan raya."]];
@@ -128,7 +132,7 @@ function draw(now){
  items.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
  if(cam.z>.75){const used=[];const L=H.filter(h=>vis(h.i,h.j)).sort((a,b)=>(b===sel)-(a===sel));L.forEach(h=>{const[x,y]=iso(h.i,h.j),ly=y-50-h.f*28;cx.font="800 11px Nunito,sans-serif";const w=cx.measureText("@"+h.u).width+16;if(h!==sel&&used.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2&&Math.abs(r[1]-ly)<24))return;used.push([x,ly,w]);label("@"+h.u,x,ly,sel===h?"#ffc83c":"#ffffffe8","#1c2b22",11)})}
  requestAnimationFrame(draw)}
-function focus(h){sel=h;const[x,y]=iso(h.i,h.j);tgt=cv.clientWidth<700?{x,y:y-78-h.f*28,z:1.3}:{x:x-90,y:y-40,z:1.6};const c=$("card");c.className="card on";
+function focus(h){sel=h;const[x,y]=iso(h.i,h.j);tgt=cv.clientWidth<700?{x,y:y-50-h.f*28-(266-cv.clientHeight/2)/1.3,z:1.3}:{x:x-90,y:y-40,z:1.6};const c=$("card");c.className="card on";
  c.innerHTML=`<button class="x" aria-label="Tutup">×</button><h3>@${esc(h.u)}</h3><span class="tag" style="background:#1c2b22">${esc(h.role)}</span><dl><dt>Rumah</dt><dd>Blok ${h.i}-${h.j}, ${h.f} lantai</dd><dt>Ekstra</dt><dd>${esc(h.x.join(", ")||"-")}</dd><dt>Status</dt><dd>${esc(h.job)}</dd></dl>`;
  c.querySelector(".x").onclick=()=>{c.className="card";sel=null};$("map").scrollIntoView({block:"nearest"})}
 $("find").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value.trim().replace("@","").toLowerCase();if(!q)return;$("q").blur();const h=H.find(h=>h.u.toLowerCase().includes(q));
@@ -190,5 +194,5 @@ function upd(){
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(upd());$("cp").textContent="Tersalin!"}catch(e){$("cp").textContent="Salin manual dari kotak"}setTimeout(()=>$("cp").textContent="Salin kode",2000)};
 upd();
 const[hx,hy]=iso(20,20);cam.x=hx;cam.y=hy;requestAnimationFrame(draw);
-}
+})();
 </script></body></html>
