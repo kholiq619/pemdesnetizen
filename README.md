@@ -12,6 +12,9 @@ Semua data ada di awal bagian `<script>` di `index.html`:
 - `N`: kabar, `["Hari ke-", "isi kabar"]`
 - `V`: pilihan voting, `["nama", suara awal]`
 
-Teks "Hari 9", kas desa, dan "Hari 1 sampai 9" ditulis langsung di HTML, jadi ubah manual.
+Angka "Hari ke-", kas desa, dan "Hari 1 sampai ..." ditulis langsung di HTML, jadi ubah manual.
+
+Mulai selalu dari `index.html` terbaru di repo ini. File lama tidak punya perbaikan untuk iPhone dan sentuhan HP.
+Jangan ganti pembungkus `(function(){ ... })();` di script menjadi blok `{ }`: peta akan kosong di Safari iOS lama.
 
 Konten ini hiburan dan simulasi desa fiksi, bukan akun resmi pemerintah desa.
