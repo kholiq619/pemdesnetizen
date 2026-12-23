@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desa Netizen</title>
+<meta name="description" content="Peta desa fiksi isometrik yang dihuni follower Instagram @pemdesnetizen. Cari namamu, lihat rumahmu, dan daftar jadi warga.">
+<meta property="og:title" content="Desa Netizen">
+<meta property="og:description" content="Desa fiksi yang dibangun dari komentar. Cari rumahmu di peta!">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14201a);--ink:light-dark(#1c2b22,#eef5ea);--card:light-dark(#ffffff,#1f2e26);--line:light-dark(#e6dcc6,#2f4237);--grn:#5fae3e;--red:#e64a3c;--yel:#ffc83c;--blu:#2e6ec8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--grn);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+header h1{font-size:30px}header small{opacity:.9}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{color:#fff;text-decoration:none;font-weight:800;padding:8px 12px;border-radius:99px;background:#0002}
+.hero{position:relative;background:#7cc456;height:min(62vh,620px);min-height:380px;overflow:hidden;touch-action:none}
+#map{width:100%;height:100%;display:block;cursor:grab}
+.find{position:absolute;top:12px;left:12px;right:12px;max-width:420px;display:flex;gap:6px}
+.find input{flex:1;font-size:16px;padding:12px 16px;border-radius:99px;border:3px solid #1c2b22;background:#fff;color:#1c2b22}
+.find button,.btn{border:0;border-radius:99px;padding:12px 18px;font-weight:800;background:var(--yel);color:#1c2b22;cursor:pointer;min-height:44px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:0;font-size:22px;font-weight:800;background:#fff;color:#1c2b22;cursor:pointer}
+.ticker{position:absolute;left:12px;bottom:12px;right:70px;background:#1c2b22e0;color:#fff;border-radius:14px;padding:8px 14px;font-size:14px}
+.card{position:absolute;top:70px;left:12px;width:min(300px,calc(100% - 24px));background:#fff;color:#1c2b22;border-radius:18px;padding:16px;box-shadow:0 8px 24px #0004;display:none}
+.card.on{display:block}.card h3{font-size:22px}.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:10px 0 0}.card dt{font-weight:800}.card .x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:22px;cursor:pointer;width:44px;height:44px}
+</style>
+<header><div class="wrap"><h1>Desa Netizen</h1><small>Desa fiksi yang dibangun dari komentar</small>
+<nav><a href="#daftar">Daftar</a><a href="#warga">Warga</a><a href="#kerja">Lowongan</a><a href="#kabar">Kabar</a><a href="#voting">Voting</a></nav></div></header>
+<section class="hero"><canvas id="map" aria-label="Peta isometrik Desa Netizen"></canvas>
+<form class="find" id="find"><input id="q" placeholder="Cari username kamu…" autocomplete="off" aria-label="Cari warga"><button>Cari</button></form>
+<div class="card" id="card"></div>
+<div class="ticker" id="tick">Selamat datang di Desa Netizen!</div>
+<div class="zoom"><button id="zi" aria-label="Perbesar">+</button><button id="zo" aria-label="Perkecil">−</button></div></section>
+
+<style>
+.stats{background:#1c2b22;color:#fff}.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:18px 16px}
+.stats b{display:block;font:700 36px Fredoka,sans-serif;color:var(--yel)}
+section.band{padding:40px 0}section.band h2{font-size:clamp(28px,4vw,42px);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.tile h3{font-size:19px}.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff;margin-top:6px}
+.note{font-size:13px;opacity:.7}
+.vote{display:flex;align-items:center;gap:12px;margin-top:10px}.vote .bar{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}.vote .bar i{display:block;height:100%;background:var(--red)}
+footer{background:var(--grn);color:#fff;padding:24px 0;font-size:14px}footer a{color:#fff;font-weight:800}
+</style>
+<div class="stats"><div class="wrap"><div><b id="sW">0</b>warga sah</div><div><b>Rp12 jt</b>kas desa (uang fiksi)</div><div><b id="sJ">0</b>lowongan buka</div><div><b>Hari 9</b>episode terbaru</div></div></div>
+
+<style>
+#daftar{background:#2e6ec8;color:#fff}#daftar .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:16px}
+#daftar label{display:block;font-weight:800;margin:10px 0 4px}#daftar input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:3px solid transparent;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;cursor:pointer;background:#ffffff26;color:#fff}.chips button.on{border-color:#ffc83c;background:#ffffff40}
+.sw{width:44px;height:44px;padding:0!important}
+#pv{width:100%;max-width:420px;aspect-ratio:1;background:#7cc456;border-radius:20px;display:block}
+#out{background:#1c2b22;border-radius:14px;padding:14px;margin-top:12px;white-space:pre-wrap;font-size:14px}
+</style>
+<section class="band" id="daftar"><div class="wrap"><h2>Daftar jadi warga</h2><p>Rancang karakter dan rumahmu, lalu kirim kodenya ke DM @pemdesnetizen. Sekdes cek follow-mu, rumahmu dibangun di episode berikutnya.</p>
+<div class="cols"><form id="reg"><label for="ru">Username Instagram</label><input type="text" id="ru" placeholder="@usernamekamu" autocomplete="off">
+<label>Karakter</label><div class="chips" id="rk"></div><label>Kulit</label><div class="chips" id="rs"></div><label>Baju</label><div class="chips" id="rb"></div>
+<label>Warna rumah</label><div class="chips" id="rc"></div><label>Lantai</label><div class="chips" id="rf"></div><label>Ekstra</label><div class="chips" id="rx"></div>
+<label for="rj">Mau kerja jadi apa?</label><input type="text" id="rj" placeholder="misal: penjual martabak" autocomplete="off"></form>
+<div><canvas id="pv" width="840" height="840" aria-label="Pratinjau karakter dan rumah"></canvas><div id="out"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="cp" type="button">Salin kode</button><a class="btn" style="background:#fff;text-decoration:none" href="https://ig.me/m/pemdesnetizen">Buka DM @pemdesnetizen</a></div>
+<p class="note" style="color:#fff">Atau tempel kodenya di komentar Reels terbaru. Belum follow = belum sah.</p></div></div></div></section>
+<section class="band" id="warga"><div class="wrap"><h2>Daftar warga</h2><p>Follow <a href="https://instagram.com/pemdesnetizen">@pemdesnetizen</a> = jadi warga sah. Klik nama untuk lihat rumahnya di peta.</p><div class="grid" id="wl"></div><p class="note">Disusun dari komentar Reels Hari 1 sampai 9. Diperbarui tiap episode.</p></div></section>
+
+<section class="band" id="kerja" style="background:light-dark(#fff1c9,#2a2a18)"><div class="wrap"><h2>Bursa kerja desa</h2><p>Mau kerja? Komen <b>LAMAR + profesimu</b> di Reels terbaru.</p><div class="grid" id="jl"></div></div></section>
+
+<section class="band" id="kabar"><div class="wrap"><h2>Kabar dari Balai Desa</h2><div class="grid" id="nl"></div></div></section>
+
+<section class="band" id="voting" style="background:light-dark(#e8f5df,#18261c)"><div class="wrap"><h2>Fasilitas berikutnya?</h2><p>Pilih di sini, lalu komen namanya di Reels biar suaramu dihitung resmi.</p><div id="vl"></div><p class="note">Suara di halaman ini tersimpan di browser kamu saja.</p></div></section>
+
+<footer><div class="wrap">Catatan: Konten ini adalah hiburan & simulasi desa fiksi semata, bukan akun resmi pemerintah desa. · <a href="https://instagram.com/pemdesnetizen">@pemdesnetizen</a></div></footer>
+
+<script>
+{
+const W=[["0512.aryann", "", 1, "", "Warga"], ["6_april_170", "", 1, "", "Warga"], ["_4rchive.nazwaaa", "#f4f4f0", 2, "", "Warga"], ["_faisal65", "#5fae6a", 1, "garasi", "Warga"], ["_ghainaaf_", "", 1, "", "Pemilik Koperasi Desa"], ["_y4allah.pulll19", "", 1, "", "Ketua RW"], ["ag4prsky", "", 1, "", "Pemilik Warung Madura"], ["ageeelbp", "#8e2c3e", 1, "", "Warga"], ["akuuraffaaa_", "", 1, "", "Warga"], ["alifakb72", "", 1, "", "Hansip"], ["alwizzz65", "", 1, "", "Warga"], ["alzzboyyy07", "", 1, "", "Warga"], ["ang3l_358", "", 1, "", "Warga"], ["anisa__stecu0856", "", 1, "", "Warga"], ["anomaliniehbous", "", 1, "", "Warga"], ["arra_2630", "", 1, "", "Warga"], ["aryoo_w1", "", 1, "", "Warga"], ["aufarsultn_", "", 1, "", "Calon Sekdes"], ["azhrhruna", "", 1, "", "Warga"], ["azizah88275", "#f4a6c4", 1, "", "Guru Sekolah Desa"], ["babeeuuu__", "#f4a6c4", 1, "", "Komandan Keamanan"], ["bara_839_", "", 1, "", "Warga"], ["bbyzhr__", "", 1, "", "Warga"], ["beenaja10", "", 1, "", "Warga"], ["bruhx19", "", 1, "", "Warga"], ["bya0.123", "#f4a6c4", 3, "", "Warga"], ["byalya6", "", 1, "", "Guru Seni Kuliner"], ["candrawilliyanto", "", 1, "", "Warga"], ["ccx_caa02", "", 1, "", "Warga"], ["chiszzzzz_", "#3a3a40", 1, "", "Warga"], ["curiga_ayu", "#5b8fe0", 1, "", "Warga"], ["cvhy2iel", "#a77bd6", 1, "", "Warga"], ["cvsmkz", "", 1, "", "Warga"], ["d.adrian82", "", 1, "", "Ketua RT"], ["diadut_tidut", "", 1, "", "Mantan Calon Kades"], ["dindadindaazani161", "", 1, "", "Warga"], ["dinduwww__", "", 1, "", "Kepala Bank Desa"], ["dityananta", "", 1, "", "Warga"], ["dndastvaaa", "#efe0bf", 2, "", "Juragan Seblak"], ["dona_dobe12", "", 1, "", "Warga"], ["dryyyxx_07", "", 1, "", "Warga"], ["elladeafeisabellarizanti", "#f6d55c", 2, "kolam", "Warga"], ["elzatta792005", "#f4a6c4", 1, "", "CEO Koperasi Desa"], ["estevaooo07", "", 1, "", "Pelamar Warung Madura"], ["evan_dhika_putra", "#b08a68", 1, "", "Juragan Tambak Udang"], ["fadiacaesyah_", "#f4a6c4", 1, "", "Warga"], ["farhanjakbar", "", 1, "", "Calon Ketua RT"], ["febri25907", "#f4a6c4", 1, "", "Warga"], ["febrioilyaspratama", "#f29a4a", 1, "", "Warga"], ["first_affh", "#5b8fe0", 1, "", "Calon Guru"], ["fitria_nyx", "", 1, "", "Warga"], ["gengsterpalingkeren", "#a77bd6", 1, "kucing", "Pemilik Kucing Mimi"], ["geral.m.frans", "#5b8fe0", 2, "", "Warga"], ["glen__r4d4s_56", "", 1, "", "Pemilik Warkop"], ["gumooun12", "", 1, "", "Warga"], ["hanifpart1", "", 1, "", "Warga"], ["hermansyah_259", "", 1, "", "Warga"], ["hsnlputra", "#6e7378", 3, "", "Bos Kos 50 Pintu"], ["iky_dipangg1l_nengok", "#5b8fe0", 1, "", "Penjaga Toko Sembako"], ["imli101011", "", 1, "", "Warga"], ["iqbal0510_", "", 1, "", "Warga"], ["jbnazgh", "#5b8fe0", 1, "", "Warga"], ["jonathanfiz_", "", 1, "", "Warga"], ["kholiq.619", "#2f7a4a", 1, "rooftop", "Warga Perempatan"], ["marcyaperbinabr", "", 1, "", "Penjual Gorengan"], ["mariaevita_", "#f29a4a", 1, "", "Calon Dokter"], ["massdimmmm2111", "", 1, "", "Warga"], ["miranisiti", "#5b8fe0", 2, "", "Pemilik Salon"], ["n0raepp_", "", 1, "", "Warga"], ["nahdotulamaliah", "", 1, "", "Warga"], ["nayastts", "", 1, "", "Warga"], ["nisflowers5", "", 1, "", "Warga"], ["nkitadftri_", "#f4a6c4", 1, "taman", "Warga"], ["nur_anggi1108", "#5b8fe0", 1, "taman", "Warga"], ["oblo_7", "#f29a4a", 1, "", "Warga"], ["p.dikipermana", "", 1, "", "Warga"], ["pi4_1mut", "#f4a6c4", 1, "", "Warga"], ["piridd_13", "#5b8fe0", 2, "garasi", "Warga"], ["pntsl_zain", "", 1, "", "Warga"], ["qyaimoed", "", 1, "", "Warga"], ["rakuyajeee", "", 1, "", "Warga"], ["rd1ttj", "", 1, "", "Warga"], ["re_ndi1955", "", 1, "", "Calon Presiden"], ["rediantara2", "", 1, "", "Warga"], ["rojanmuttaqin", "", 1, "", "Warga"], ["satria_ffml", "", 1, "", "Warga"], ["sdn_032_tarakan", "", 1, "", "Warga"], ["secc_ryo1", "", 1, "", "Warga"], ["sepillainhere", "#f4a6c4", 1, "taman", "Warga"], ["sifebrii2", "", 1, "", "Warga"], ["ss.sinn0", "", 1, "", "Warga"], ["subhanmlna_", "#5b8fe0", 1, "", "Warga"], ["swiswigwelapairwa", "", 1, "", "Warga"], ["syangmu42", "", 1, "", "Warga"], ["tasyaaaaaaaqa", "#f4a6c4", 1, "kucing", "Dokter Gigi"], ["tbzrival001", "", 1, "", "Warga"], ["the_fool339", "", 1, "", "Warga"], ["theonllyylaa", "#a77bd6", 1, "", "Warga"], ["thulzzz6youu", "", 1, "", "Warga"], ["vionaaa3246", "#f4a6c4", 1, "", "Warga"], ["w4nnn_06", "", 1, "", "Kepala Desa"], ["wowdikzzz", "#f4f4f0", 1, "", "Warga"], ["yaelah_liee87", "#5b8fe0", 1, "", "Bos Muda Warung Madura"], ["zaviandrpt", "", 1, "", "Warga"], ["ziaimutbgt11", "", 1, "", "Warga"], ["zraazurr", "", 1, "", "Calon Presiden"]];
+const J=[["Penjaga Warung","Warung Madura","@yaelah_liee87"],["Asisten Dokter Gigi","Klinik Gigi","@tasyaaaaaaaqa"],["Murid","Sekolah Desa","@azizah88275"],["Kasir Koperasi","Koperasi Desa","Pak Kades"]];
+const N=[["Hari 9","Kos gratis dibuka! 10 slot pertama di kontrakan @hsnlputra. Komen KOS."],["Hari 9","@azizah88275 resmi jadi guru pertama. Muridnya belum ada."],["Hari 8","Bursa kerja dibuka di Balai Desa. Komen LAMAR + profesi."],["Hari 7","Kontrakan 50 pintu berdiri di pinggir jalan raya."]];
+const V=[["Masjid Desa",34],["Pasar Malam",27],["Lapangan Bola",22],["Puskesmas",17]];
+const B=[{n:"BALAI DESA",i:22,j:8,w:3,d:3,h:70,c:"#f3e2b8",r:"#c24a3a"},{n:"KONTRAKAN",i:16,j:23,w:4,d:2,h:110,c:"#e9d9b6",r:"#5d6670"},{n:"SEKOLAH",i:8,j:19,w:3,d:2,h:60,c:"#ffe6a0",r:"#be3c3c"},{n:"KLINIK GIGI",i:30,j:19,w:2,d:2,h:55,c:"#f5fafa",r:"#3c9a6e"},{n:"KOPERASI",i:8,j:27,w:3,d:2,h:50,c:"#d7ecff",r:"#2e6ec8"},{n:"MADURA",i:30,j:27,w:2,d:1,h:40,c:"#fff",r:"#e64a3c"},{n:"GERBANG",i:19,j:34,w:2,d:1,h:45,c:"#e7e2d6",r:"#6b4a2a"}];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const cv=$("map");let cx=cv.getContext("2d");let cam={x:0,y:300,z:.9},tgt=null,sel=null,t0=performance.now();
+const iso=(i,j)=>[(i-j)*30,(i+j)*15];
+const roads=new Set();for(let k=0;k<40;k++){roads.add(k+",14");roads.add(k+",26");roads.add("20,"+k)}
+const occ=new Set();B.forEach(b=>{for(let a=-1;a<=b.w;a++)for(let c=-1;c<=b.d;c++)occ.add((b.i+a)+","+(b.j+c))});
+let rnd=7;const R=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+const slots=[];for(let i=3;i<38;i+=2)for(const j of[4,6,9,11,16,18,20,22,24,29,31,33,36])if(!occ.has(i+","+j)&&!roads.has(i+","+j)&&!occ.has((i+1)+","+j))slots.push([i,j]);
+slots.sort((a,b)=>Math.hypot(a[0]-20,a[1]-20)-Math.hypot(b[0]-20,b[1]-20));
+const PAL=["#e64a3c","#2e6ec8","#9a5cc8","#e08a2e","#3c9a6e","#c24a7a"];let pend=null;try{pend=JSON.parse(localStorage.getItem("dn_me")||"null")}catch(e){}
+const H=W.slice(0,slots.length).map((w,k)=>({u:w[0],c:w[1]||PAL[k%6],f:w[2]||1,x:w[3]?w[3].split("+"):[],role:w[4],job:w[4],i:slots[k][0],j:slots[k][1]}));
+if(pend&&slots[H.length]&&!H.some(h=>h.u===pend.u))H.push({...pend,role:"Menunggu verifikasi",job:pend.job,i:slots[H.length][0],j:slots[H.length][1],me:1});
+const trees=[];for(let k=0;k<160;k++){const i=R()*40|0,j=R()*40|0,s=i+","+j;if(!roads.has(s)&&!occ.has(s)&&!H.some(h=>Math.abs(h.i-i)<2&&Math.abs(h.j-j)<2))trees.push([i+R()*.6,j+R()*.6])}
+const walkers=Array.from({length:14},()=>({p:R()*40,road:R()*3|0,s:.6+R()*.8,c:["#ffc83c","#2e6ec8","#e64a3c","#3c9a6e"][R()*4|0]}));
+function box(x,y,w,d,h,top,side,roof){const[a]=[0];const p=(i,j,z)=>[x+(i-j)*30,y+(i+j)*15-z];
+ const P=(pts,f)=>{cx.beginPath();pts.forEach((q,k)=>k?cx.lineTo(...q):cx.moveTo(...q));cx.closePath();cx.fillStyle=f;cx.fill();cx.strokeStyle="#1c2b2240";cx.stroke()};
+ P([p(w,0,0),p(w,d,0),p(w,d,h),p(w,0,h)],shade(side,-18));P([p(0,d,0),p(w,d,0),p(w,d,h),p(0,d,h)],side);P([p(0,0,h),p(w,0,h),p(w,d,h),p(0,d,h)],roof||top)}
+function house(h,x,y,t){const p=(i,j)=>[x+(i-j)*30,y+(i+j)*15];if(h.x.includes("taman")){for(let k=0;k<5;k++){const[a,b]=p(1.6,.2+k*.25);cx.fillStyle=["#ff7eb6","#ffd23c","#fff"][k%3];cx.beginPath();cx.arc(a,b,3,0,7);cx.fill()}}if(h.x.includes("kolam")){const[a,b]=p(.7,1.8);cx.fillStyle="#4fb3e8";cx.beginPath();cx.ellipse(a,b,14,6,0,0,7);cx.fill()}if(h.x.includes("garasi"))box(...p(-.6,0),.6,1,20,"#ddd","#cfcfcf","#888");box(x,y,1.4,1.4,22+h.f*14,"#fff",shade(h.c,30),h.c);const[dx,dy]=p(1.4,.7);cx.fillStyle="#6b4a2a";cx.fillRect(dx-2,dy-14,6,12);if(h.x.includes("kucing")){const[a,b]=p(1.7,1.2);cx.fillStyle="#f29a4a";cx.beginPath();cx.ellipse(a,b-4,6,4,0,0,7);cx.fill();cx.beginPath();cx.arc(a+5,b-8,3,0,7);cx.fill()}if(h.me){cx.strokeStyle="#ffc83c";cx.lineWidth=3;cx.setLineDash([6,4]);cx.beginPath();cx.ellipse(x,y+21,48,26,0,0,7);cx.stroke();cx.setLineDash([]);cx.lineWidth=1}}
+function shade(c,v){let q;if(c[0]==="#"){const h=c.length===4?c.slice(1).replace(/./g,"$&$&"):c.slice(1);q=[0,2,4].map(k=>parseInt(h.substr(k,2),16))}else q=c.match(/\d+/g).map(Number);return`rgb(${q.map(x=>Math.max(0,Math.min(255,x+v)))})`}
+function label(t,x,y,bg,fg,f){cx.font=`800 ${f||13}px Nunito,sans-serif`;const w=cx.measureText(t).width+14;cx.fillStyle=bg;cx.beginPath();cx.roundRect(x-w/2,y-11,w,22,11);cx.fill();cx.fillStyle=fg;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t,x,y+1)}
+function draw(now){
+ const dpr=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+ if(tgt){cam.x+=(tgt.x-cam.x)*.1;cam.y+=(tgt.y-cam.y)*.1;cam.z+=(tgt.z-cam.z)*.1;if(Math.abs(tgt.x-cam.x)<1)tgt=null}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle="#7cc456";cx.fillRect(0,0,cw,ch);
+ cx.translate(cw/2,ch/2);cx.scale(cam.z,cam.z);cx.translate(-cam.x,-cam.y);
+ const t=(now-t0)/1000;
+ for(let i=0;i<40;i++)for(let j=0;j<40;j++){const[x,y]=iso(i,j),r=roads.has(i+","+j);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+30,y+15);cx.lineTo(x,y+30);cx.lineTo(x-30,y+15);cx.closePath();cx.fillStyle=r?"#8a8f96":((i+j)%2?"#78c052":"#82c95a");cx.fill();if(r){cx.strokeStyle="#6f747a";cx.stroke()}}
+ const items=[];
+ H.forEach(h=>items.push({k:h.i+h.j+1,f:()=>{const[x,y]=iso(h.i,h.j);house(h,x,y,t);if(sel===h){const b=Math.sin(t*5)*4;label("▼",x+5,y-60+b,"#ffc83c","#1c2b22")}}}));
+ B.forEach(b=>items.push({k:b.i+b.j+b.w+b.d,f:()=>{const[x,y]=iso(b.i,b.j);box(x,y,b.w,b.d,b.h,"#fff",b.c,b.r);const[lx,ly]=iso(b.i+b.w/2,b.j+b.d/2);label(b.n,lx,ly-b.h-16,"#1c2b22","#fff")}}));
+ trees.forEach(([i,j])=>items.push({k:i+j,f:()=>{const[x,y]=iso(i,j);cx.fillStyle="#6b4a2a";cx.fillRect(x-2,y+6,4,10);cx.fillStyle="#3f8f3a";cx.beginPath();cx.arc(x,y,10,0,7);cx.fill();cx.fillStyle="#4fa646";cx.beginPath();cx.arc(x-3,y-3,6,0,7);cx.fill()}}));
+ walkers.forEach(w=>{const p=(w.p+t*w.s)%40;const[i,j]=w.road==0?[p,14.5]:w.road==1?[p,26.5]:[20.5,p];items.push({k:i+j,f:()=>{const[x,y]=iso(i,j);const b=Math.abs(Math.sin(t*8+w.p))*2;cx.fillStyle=w.c;cx.fillRect(x-3,y-12-b,6,9);cx.fillStyle="#e0a878";cx.beginPath();cx.arc(x,y-15-b,3.5,0,7);cx.fill()}})});
+ items.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
+ if(cam.z>.8)H.forEach(h=>{const[x,y]=iso(h.i+.7,h.j+.7);label("@"+h.u,x,y-40-h.f*14,sel===h?"#ffc83c":"#ffffffe8","#1c2b22",11)});
+ requestAnimationFrame(draw)}
+function focus(h){sel=h;const[x,y]=iso(h.i+.7,h.j+.7);tgt={x,y:y-20-(cv.clientWidth<700?65:0),z:1.6};const c=$("card");c.className="card on";
+ c.innerHTML=`<button class="x" aria-label="Tutup">×</button><h3>@${esc(h.u)}</h3><span class="tag" style="background:#1c2b22">${esc(h.role)}</span><dl><dt>Rumah</dt><dd>Blok ${h.i}-${h.j}, ${h.f} lantai</dd><dt>Ekstra</dt><dd>${esc(h.x.join(", ")||"-")}</dd><dt>Status</dt><dd>${esc(h.job)}</dd></dl>`;
+ c.querySelector(".x").onclick=()=>{c.className="card";sel=null};$("map").scrollIntoView({block:"nearest"})}
+$("find").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value.trim().replace("@","").toLowerCase();if(!q)return;const h=H.find(h=>h.u.toLowerCase().includes(q));
+ if(h)focus(h);else{const c=$("card");c.className="card on";c.innerHTML=`<button class="x" aria-label="Tutup">×</button><h3>Belum terdaftar</h3><p>@${esc(q)} belum jadi warga. Follow <b>@pemdesnetizen</b> dan komen di Reels terbaru, nanti rumahmu dibangun!</p>`;c.querySelector(".x").onclick=()=>c.className="card"}});
+let drag=null,moved=0;cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];moved=0;cv.setPointerCapture(e.pointerId);tgt=null});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/cam.z;cam.y-=dy/cam.z;drag=[e.clientX,e.clientY]});
+cv.addEventListener("pointerup",e=>{drag=null;if(moved>6)return;const r=cv.getBoundingClientRect();const wx=(e.clientX-r.left-r.width/2)/cam.z+cam.x,wy=(e.clientY-r.top-r.height/2)/cam.z+cam.y;
+ let best=null,bd=40;H.forEach(h=>{const[x,y]=iso(h.i+.7,h.j+.7);const d=Math.hypot(x-wx,y-20-wy);if(d<bd){bd=d;best=h}});if(best)focus(best)});
+cv.addEventListener("wheel",e=>{e.preventDefault();cam.z=Math.max(.4,Math.min(2.4,cam.z*(e.deltaY<0?1.1:.9)))},{passive:false});
+$("zi").onclick=()=>cam.z=Math.min(2.4,cam.z*1.2);$("zo").onclick=()=>cam.z=Math.max(.4,cam.z/1.2);
+const tk=N.map(n=>n[1]);let ti=0;setInterval(()=>{$("tick").textContent="📢 "+tk[ti++%tk.length]},4000);
+$("sW").textContent=W.length;$("sJ").textContent=J.length;
+$("wl").innerHTML=H.map((h,k)=>`<button class="tile" data-k="${k}" style="text-align:left;cursor:pointer;color:inherit"><h3>@${esc(h.u)}</h3><span class="tag" style="background:#1c2b22">${esc(h.role)}</span></button>`).join("");
+$("wl").onclick=e=>{const b=e.target.closest("[data-k]");if(b)focus(H[b.dataset.k])};
+$("jl").innerHTML=J.map(j=>`<div class="tile"><h3>${esc(j[0])}</h3><div>${esc(j[1])}</div><div class="note">Pemberi kerja: ${esc(j[2])}</div><span class="tag" style="background:#3c9a6e">Buka</span></div>`).join("");
+$("nl").innerHTML=N.map(n=>`<div class="tile"><span class="tag" style="background:#e64a3c">${esc(n[0])}</span><p style="margin:8px 0 0">${esc(n[1])}</p></div>`).join("");
+let my=null;try{my=localStorage.getItem("dn_vote")}catch(e){}
+function rv(){const tot=V.reduce((s,v)=>s+v[1]+(my===v[0]?1:0),0);$("vl").innerHTML=V.map(v=>{const n=v[1]+(my===v[0]?1:0);return`<div class="vote"><button class="btn" data-v="${esc(v[0])}" style="min-width:170px;${my===v[0]?"background:#e64a3c;color:#fff":""}">${esc(v[0])}</button><div class="bar"><i style="width:${n/tot*100}%"></i></div><b>${Math.round(n/tot*100)}%</b></div>`}).join("")}
+$("vl").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;my=b.dataset.v;try{localStorage.setItem("dn_vote",my)}catch(e){}rv()};rv();
+
+const COL={Pink:"#f4a6c4",Ungu:"#a77bd6",Biru:"#5b8fe0",Hijau:"#5fae6a",Kuning:"#f6d55c",Oren:"#f29a4a",Cream:"#efe0bf",Putih:"#f4f4f0",Hitam:"#3a3a40",Abu:"#6e7378"};
+const SK=["#f1c9a0","#d9a477","#b07a4f","#7d5233"],BJ=["#e64a3c","#2e6ec8","#3c9a6e","#a77bd6","#ffc83c","#1c2b22"];
+const st={k:"Cowok",s:1,b:1,c:"Pink",f:1,x:[]};
+const chips=(id,opts,key,multi,sw)=>{const el=$(id);el.innerHTML=opts.map((o,k)=>`<button type="button" class="${sw?"sw":""}" data-v="${k}" aria-label="${esc(o[0])}" style="${sw?"background:"+o[1]:""}">${sw?"":esc(o[0])}</button>`).join("");
+ const sync=()=>el.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",multi?st[key].includes(opts[k][1]):st[key]===opts[k][1]));
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=opts[b.dataset.v][1];if(multi){st[key]=st[key].includes(v)?st[key].filter(z=>z!==v):[...st[key],v]}else st[key]=v;sync();upd()};sync()};
+chips("rk",[["Cowok","Cowok"],["Cewek","Cewek"],["Cewek hijab","Hijab"],["Peci","Peci"]],"k");
+chips("rs",SK.map((c,k)=>["Kulit "+(k+1),k,c]).map(o=>[o[0],o[1]]),"s",0,0);
+$("rs").querySelectorAll("button").forEach((b,k)=>{b.className="sw";b.textContent="";b.style.background=SK[k]});
+chips("rb",BJ.map((c,k)=>["Baju "+(k+1),k]),"b");$("rb").querySelectorAll("button").forEach((b,k)=>{b.className="sw";b.textContent="";b.style.background=BJ[k]});
+chips("rc",Object.keys(COL).map(k=>[k,k]),"c");$("rc").querySelectorAll("button").forEach(b=>{const k=b.textContent;b.className="sw";b.textContent="";b.style.background=COL[k]});
+chips("rf",[["1 lantai",1],["2 lantai",2],["3 lantai",3]],"f");chips("rx",[["Taman bunga","taman"],["Kolam ikan","kolam"],["Garasi","garasi"],["Kucing","kucing"]],"x",1);
+const pv=$("pv"),pc=pv.getContext("2d");
+function upd(){
+ ["rs","rb","rc"].forEach(id=>$(id).querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",id=="rs"?st.s===k:id=="rb"?st.b===k:Object.keys(COL)[k]===st.c)));
+ const u=($("ru").value.trim().replace(/^@/,"")||"usernamekamu").slice(0,30);
+ pc.setTransform(1,0,0,1,0,0);pc.fillStyle="#7cc456";pc.fillRect(0,0,840,840);
+ const keep=cx;cx=pc;pc.setTransform(2.6,0,0,2.6,140,250);
+ house({c:COL[st.c],f:st.f,x:st.x},0,0,0);pc.setTransform(1,0,0,1,0,0);
+ const X=620,Y=560,sk=SK[st.s],bj=BJ[st.b];pc.fillStyle="#2b2b2b";pc.fillRect(X-22,Y+40,16,70);pc.fillRect(X+6,Y+40,16,70);pc.fillStyle=bj;pc.beginPath();pc.roundRect(X-40,Y-50,80,100,20);pc.fill();
+ pc.fillStyle=sk;pc.beginPath();pc.arc(X,Y-90,42,0,7);pc.fill();
+ if(st.k==="Hijab"){pc.fillStyle=bj;pc.beginPath();pc.arc(X,Y-92,50,Math.PI*.95,Math.PI*2.05);pc.lineTo(X+40,Y-40);pc.lineTo(X-40,Y-40);pc.fill();pc.fillStyle=sk;pc.beginPath();pc.ellipse(X,Y-86,30,34,0,0,7);pc.fill()}
+ else if(st.k==="Cewek"){pc.fillStyle="#3a2618";pc.beginPath();pc.arc(X,Y-100,46,Math.PI,0);pc.fill();pc.fillRect(X-46,Y-100,16,70);pc.fillRect(X+30,Y-100,16,70)}
+ else if(st.k==="Peci"){pc.fillStyle="#1c1c1c";pc.fillRect(X-34,Y-146,68,30)}else{pc.fillStyle="#3a2618";pc.beginPath();pc.arc(X,Y-104,42,Math.PI,0);pc.fill()}
+ pc.fillStyle="#1c2b22";pc.beginPath();pc.arc(X-14,Y-90,5,0,7);pc.arc(X+14,Y-90,5,0,7);pc.fill();pc.beginPath();pc.arc(X,Y-74,12,0,Math.PI);pc.lineWidth=4;pc.strokeStyle="#1c2b22";pc.stroke();
+ cx=keep;pc.font="800 34px Nunito,sans-serif";pc.textAlign="center";const w=pc.measureText("@"+u).width+40;pc.fillStyle="#fff";pc.beginPath();pc.roundRect(420-w/2,40,w,60,30);pc.fill();pc.fillStyle="#1c2b22";pc.fillText("@"+u,420,82);
+ const code=`DAFTAR WARGA @${u}\nKarakter: ${st.k}, kulit ${st.s+1}, baju ${st.b+1}\nRumah: ${st.c}, ${st.f} lantai${st.x.length?" + "+st.x.join(", "):""}\nKerja: ${$("rj").value.trim()||"belum ditentukan"}`;
+ $("out").textContent=code;
+ try{if($("ru").value.trim())localStorage.setItem("dn_me",JSON.stringify({u,c:COL[st.c],f:st.f,x:st.x,job:$("rj").value.trim()||"Warga"}))}catch(e){}
+ return code}
+["ru","rj"].forEach(id=>$(id).addEventListener("input",upd));$("reg").addEventListener("submit",e=>e.preventDefault());
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(upd());$("cp").textContent="Tersalin!"}catch(e){$("cp").textContent="Salin manual dari kotak"}setTimeout(()=>$("cp").textContent="Salin kode",2000)};
+upd();
+const[hx,hy]=iso(20,20);cam.x=hx;cam.y=hy;requestAnimationFrame(draw);
+}
+</script></body></html>
